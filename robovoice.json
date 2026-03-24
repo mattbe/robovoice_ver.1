@@ -1,0 +1,4415 @@
+{
+    "schemes": [],
+    "swagger": "2.0",
+    "info": {
+        "description": "Здесь размещена документация по публичному API Robovoice",
+        "title": "Robovoice API",
+        "contact": {
+            "name": "API Support",
+            "url": "http://helpdesk@robo-voice.ru",
+            "email": "helpdesk@robo-voice.ru"
+        },
+        "license": {
+            "name": "Robovoice"
+        },
+        "version": "1.1"
+    },
+    "host": "",
+    "basePath": "/api/v1",
+    "paths": {
+        "/amd/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения списка автоответчика",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AMD"
+                ],
+                "summary": "Получить перечень AMD (автоответчик)",
+                "responses": {
+                    "200": {
+                        "description": "Список AMD",
+                        "schema": {
+                            "$ref": "#/definitions/api.AMDShortList"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/attributes": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения списка атрибутов контакта.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Attributes"
+                ],
+                "summary": "Получение списка атрибутов",
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Количество выдаваемых объектов",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "maximum": 4294967295,
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 0,
+                        "description": "Смещение по всем объектам",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/attribute.Attribute"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/call/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения звонков за указынный период времени. Максимальный период - 30 дней.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Получить звонки за указанный период времени",
+                "deprecated": true,
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Указывает с какого периода времени необходимо выбрать записи (timestamp)",
+                        "name": "from",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Указывает по какой период времени необходимо выбрать записи (timestamp)",
+                        "name": "to",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ContactCallsInfoJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет звонок клиенту по номеру телефона.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Позвонить контакту по номеру телефона",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса. Поля [phoneNumber, campaignId] обязательны для заполнения",
+                        "name": "call",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.CallJson"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Идентификатор контакта и вызова звонка",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/campaign": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет звонок контакту в кампании.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Позвонить контакту в кампании",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса. Поля [contactId, campaignId] обязательны для заполнения",
+                        "name": "infoForCallByCampaign",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.InfoForCallByCampaign"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/contact": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет звонок контакту",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Позвонить контакту",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса. Поля [contactId, scriptId, userNumberId] обязательны для заполнения.",
+                        "name": "infoForCall",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.InfoForCall"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/contact/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения данных звонков по указанному контакту",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Получить данные звонков по контакту",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "maximum": 100,
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 50,
+                        "description": "Количество записей",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 0,
+                        "description": "Смещение при получении записей",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ContactCallsJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/download/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения аудио файла по указанному звонку.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "audio/mp3"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Получить аудио файл по указанному звонку",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор звонка",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallAudioJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/info/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения информации по указанному звонку.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Получить информацию о звонке",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор звонка",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ContactCallInfoJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/call/state/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения статуса звонка",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Call"
+                ],
+                "summary": "Получить статус звонка",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор вызова звонка",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallStateJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/calls": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения звонков за указынный период времени с ограничением по количеству.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Calls"
+                ],
+                "summary": "Получить звонки за указанный период времени, с ограничением по количеству",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Указывает с какого периода времени необходимо выбрать записи (timestamp)",
+                        "name": "from",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Указывает по какой период времени необходимо выбрать записи (timestamp)",
+                        "name": "to",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "По умолчанию 100. Максимально значение 1000",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "default": "\"\"",
+                        "description": "Фильтр",
+                        "name": "where",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "По умолчанию 0",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ContactCallsInfoJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/calls/active": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения статуса доступных линий.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Calls"
+                ],
+                "summary": "Получить текущий статус доступных линий для совершения звонков",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ActiveCalls"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaign/": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет получение всех кампаний.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Получить кампании",
+                "parameters": [
+                    {
+                        "maximum": 100,
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 100,
+                        "description": "Количество записей",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "minimum": 0,
+                        "type": "integer",
+                        "default": 0,
+                        "description": "Смещение при получении записей",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.StatAmountCampaignsJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет создание кампании",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Создать кампанию DEPRECATED",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса",
+                        "name": "campaign",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.Campaign"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.Id"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaign/dialog/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет получить текст диалога и значения переменных.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Получить текст указанного диалога",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор диалога",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallDialogsJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/campaign/incoming/": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет создание входящей кампании",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Создать входящую кампанию",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса",
+                        "name": "campaign",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.IncomingCampaign"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.Id"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaign/outgoing/": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет создание исходящей кампании",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Создать исходящую кампанию",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса",
+                        "name": "campaign",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.OutgoingCampaign"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.Id"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaign/start/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет запуск кампании по указанной записи",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Запустить кампанию",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор кампании",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaign/stats/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получает статистику по указнаной компании.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaign"
+                ],
+                "summary": "Получить статистику по указанной кампании",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор кампании",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.StatAmountCampaignJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/campaigns/{id}/contacts": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод добавления массива контактов в существующую кампанию.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaigns"
+                ],
+                "summary": "Добавление контактов в существующую кампанию",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор кампании",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Идентификаторы контактов",
+                        "name": "contactIDs",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/campaign.ContactIDs"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/campaigns/{id}/copy": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод копирования кампании",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaigns"
+                ],
+                "summary": "Скопировать кампанию",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор кампании",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные по кампании",
+                        "name": "campaign",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/campaign.Copy"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Данные новой кампании",
+                        "schema": {
+                            "$ref": "#/definitions/campaign.ShortCampaign"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/campaigns/{id}/groups": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод добавления массива групп контактов в существующую кампанию",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Campaigns"
+                ],
+                "summary": "Добавление группы контактов в существующую кампанию",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор кампании",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Идентификаторы групп контактов",
+                        "name": "groupIDs",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/campaign.GroupIDs"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/contacts/": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод создания контактов",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Создать контакты",
+                "parameters": [
+                    {
+                        "description": "Данные по контактам",
+                        "name": "contacts",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ShortContacts"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список созданных контактов",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/definitions/contacts.ContactResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/apiErrors.APIError"
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/contacts/active-calls-reset": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Сбрасывает active_calls для текущего пользователя и возвращает предыдущее и текущее значение.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Calls"
+                ],
+                "summary": "Сброс количества зависших звонков в 0",
+                "responses": {
+                    "200": {
+                        "description": "Предыдущее значение и текущее значение",
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ResetActiveCallsResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/contacts/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения указанного контакта по ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Получить контакт",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Данные созданного контакта",
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ContactResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод обновляет данные контакта",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Обновить контакт",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные для обновления контакта",
+                        "name": "contact",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ShortContact"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Данные обновленного контакта",
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ContactResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод удаления контакта по ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Удалить контакт",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/contacts/{id}/blacklist": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод добавляет контакта в черный список",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Добавить в чёрный список",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод удаляет контакта из черного списка",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Contacts"
+                ],
+                "summary": "Удалить из черного списка",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/dialog/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет получить текст диалога и значения переменных.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Dialog"
+                ],
+                "summary": "Получить текст указанного диалога",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор диалога",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallDialogsJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/dialogs/{id}/audio": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет получить аудио файл диалога.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Dialogs"
+                ],
+                "summary": "Получить аудио файл указанного диалога",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор диалога",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CallDialogsJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request"
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/groups": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет создать группу контактов.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Метод позволяет создать группу контактов.",
+                "parameters": [
+                    {
+                        "description": "Данные по группе контактов",
+                        "name": "group",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/groups.ShortGroup"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/groups.GroupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/groups/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения информации о группе с контактами.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Получить информацию по группе",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор группы",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/groups.GroupWithContacts"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет обновить данные группы.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Метод позволяет обновить данные группы.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор группы",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные по группе контактов",
+                        "name": "group",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/groups.ShortGroup"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/groups.GroupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет удалить группу.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Метод позволяет удалить группу.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор группы",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/groups/{id}/contacts": {
+            "post": {
+                "security": [
+                    {
+                        "Cookies": []
+                    }
+                ],
+                "description": "Создание контактов и добавление их в существующую группу.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Создание контактов и добавление их в существующую группу.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор группы контактов",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Данные по контактам",
+                        "name": "contact",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/contacts.ShortContacts"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/groups/{id}/contacts/{contactId}": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Добавление существующего контакта в существующего группу.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Groups"
+                ],
+                "summary": "Добавление существующего контакта в существующего группу.",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор группы контактов",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Идентификатор контакта",
+                        "name": "contactId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/queues/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод позволяет удалить запись из очереди.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Queues"
+                ],
+                "summary": "Метод удаление запись из очереди",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор запись в очереди",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "404 Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/apiErrors.APIError"
+                        }
+                    }
+                }
+            }
+        },
+        "/scripts": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод выполняет получение всех скриптов.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Scripts"
+                ],
+                "summary": "Получить все скрипты",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ScriptVersionJson"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/scripts/invoke": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод, вызывающий выполнение сценария с заданными параметрами",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Scripts"
+                ],
+                "summary": "Выполнить сценарий с заданными параметрами",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса. Поля [ScriptId, Channel.Type, Contact.Account] обязательны для заполнения",
+                        "name": "InvokeScriptJson",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.InvokeScriptJson"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.InvokeResponseJSON"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/scripts/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод возвращает скрипт, метки",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Scripts"
+                ],
+                "summary": "Получить скрипт",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор сценария",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ScriptVersionJson"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/scripts/{id}/options": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод, возвращающий опции конкретного сценария по заданному id",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Scripts"
+                ],
+                "summary": "Получить опции",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Идентификатор сценария",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/lib.ScriptRawOptions"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/settings/communications": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения списка Sip-аккаунтов и телефонных номеров.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Получить список Sip-аккаунтов и телефонных номеров",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.CommunicationList"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/settings/siptrunklist": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения списка Sip-аккаунтов.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Получить список Sip-аккаунтов",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.SipTrunkList"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/testauthcrm": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод проверки авторизации в CRM.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "СRM"
+                ],
+                "summary": "Метод авторизации",
+                "parameters": [
+                    {
+                        "description": "Параметры запроса. Поля [userPassword, url, userName, crmId] обязательны для заполнения",
+                        "name": "contact",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.AuthCRMJson"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        },
+        "/user/numbers": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Метод получения исходящих номеров телефона пользователя.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Получить  номера пользователя.",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/api.PhoneNumber"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httputil.HTTPError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "api.AMDShort": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Id записи AMD",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isDefault": {
+                    "description": "Признак автоответчика по умолчанию",
+                    "type": "boolean",
+                    "example": true
+                },
+                "isSystem": {
+                    "description": "Признак системного автоответчика. Если базовый профиль истина (IsSystem = true) то поле IsDefault = true\nИзменить значение этого поле нельзя",
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "description": "Название",
+                    "type": "string",
+                    "example": "Текст автоответчика"
+                }
+            }
+        },
+        "api.AMDShortList": {
+            "type": "object",
+            "properties": {
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.AMDShort"
+                    }
+                }
+            }
+        },
+        "api.ActiveCalls": {
+            "type": "object",
+            "properties": {
+                "activeCalls": {
+                    "description": "Текущее количество звонков",
+                    "type": "integer",
+                    "example": 5
+                },
+                "amountChannels": {
+                    "description": "Общее количество каналов",
+                    "type": "integer",
+                    "default": 50,
+                    "example": 20
+                },
+                "availableChannels": {
+                    "description": "Количество доступных каналов",
+                    "type": "integer",
+                    "example": 15
+                }
+            }
+        },
+        "api.Auth": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string",
+                    "example": "Pa$$w0rd"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "username"
+                }
+            }
+        },
+        "api.AuthCRMJson": {
+            "type": "object",
+            "properties": {
+                "crmId": {
+                    "description": "Идентификатор CRM",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "requestId": {
+                    "description": "Идентификатор запроса",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "url": {
+                    "description": "адрес crm",
+                    "type": "string",
+                    "example": "https://my-crm.com"
+                },
+                "userName": {
+                    "description": "Логин",
+                    "type": "string",
+                    "example": "Login"
+                },
+                "userPassword": {
+                    "description": "Пароль",
+                    "type": "string",
+                    "example": "Pa$$w0rd"
+                }
+            }
+        },
+        "api.CallAudioJson": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "description": "Данные",
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "fileName": {
+                    "description": "Имя файла",
+                    "type": "string",
+                    "example": "Тест_аудиофайла.mp3"
+                }
+            }
+        },
+        "api.CallDialogJson": {
+            "type": "object",
+            "properties": {
+                "NodeId": {
+                    "description": "Идентификатор узла",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isBot": {
+                    "description": "Признак ответа бота",
+                    "type": "boolean",
+                    "example": true
+                },
+                "message": {
+                    "description": "Текст сообщения",
+                    "type": "string",
+                    "example": "Тестовый текст сообщения"
+                },
+                "timeStamp": {
+                    "description": "Время реплики",
+                    "type": "integer",
+                    "example": 157650660
+                }
+            }
+        },
+        "api.CallDialogsJson": {
+            "type": "object",
+            "properties": {
+                "dialogs": {
+                    "description": "Массив реплик в диалоге",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.CallDialogJson"
+                    }
+                },
+                "parameters": {
+                    "description": "Переменные сценария в виде пар ключ: значение.\nПример: {\"id\": \"00000000-0000-0000-0000-000000000000\", \"name\": \"Иван\"}",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "api.CallJson": {
+            "type": "object",
+            "required": [
+                "campaignId",
+                "phoneNumber"
+            ],
+            "properties": {
+                "campaignId": {
+                    "description": "Идентификатор кампании",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "companyName": {
+                    "description": "Название компании",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Тестовая компания"
+                },
+                "contactEmail": {
+                    "description": "Электронная почта",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "example@gmail.com"
+                },
+                "contactName": {
+                    "description": "Имя контакта",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Иван"
+                },
+                "phoneNumber": {
+                    "description": "Мобильный телефон",
+                    "type": "string",
+                    "maxLength": 15,
+                    "example": "78002002020"
+                }
+            }
+        },
+        "api.CallQueue": {
+            "type": "object",
+            "properties": {
+                "callDateTime": {
+                    "description": "Время планируемого звонка",
+                    "type": "integer",
+                    "example": 1565568000
+                },
+                "campaignId": {
+                    "description": "Идентификатор кампании",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "contact": {
+                    "description": "Объект объекта",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.Contact"
+                        }
+                    ]
+                },
+                "fromWhomToCall": {
+                    "description": "Номер исходящего абонента",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "id": {
+                    "description": "Идентификатор запроса",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "scriptId": {
+                    "description": "Идентификатор сценария",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "sipAccountId": {
+                    "description": "Идентификатор Sip аккаунта",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "api.CallResponse": {
+            "type": "object",
+            "properties": {
+                "callRequestId": {
+                    "description": "Идентификатор вызова звонка",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "Идентификатор контакта",
+                    "type": "string"
+                }
+            }
+        },
+        "api.CallState": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+                0,
+                1,
+                2,
+                3,
+                4
+            ],
+            "x-enum-varnames": [
+                "CallState_EMPTY",
+                "CallState_IN_QUEUE",
+                "CallState_IN_PROCESSING",
+                "CallState_COMPLETED",
+                "CallState_ERROR"
+            ]
+        },
+        "api.CallStateJson": {
+            "type": "object",
+            "properties": {
+                "callQueue": {
+                    "description": "Данные по звонку в очереди. Заполнен, если звонка ещё не было",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.CallQueue"
+                        }
+                    ]
+                },
+                "callResponse": {
+                    "description": "Данные по звонку. Заполнен, если звонок был уже совершён, либо находится в процессе",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.ContactCallResponse"
+                        }
+                    ]
+                },
+                "inputDataForCall": {
+                    "description": "Входные данные для формирования звонка. Заполнен, если звонок был запущен через invoke и ещё не завершился",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.InvokeScriptJson"
+                        }
+                    ]
+                },
+                "log": {
+                    "description": "Лог выполнения запроса",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.CommunicationLog"
+                        }
+                    ]
+                },
+                "state": {
+                    "description": "Состояние звонка в системе",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.CallState"
+                        }
+                    ],
+                    "example": 1
+                }
+            }
+        },
+        "api.Callback": {
+            "type": "object",
+            "properties": {
+                "auth": {
+                    "$ref": "#/definitions/api.Auth"
+                },
+                "headers": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "requestType": {
+                    "type": "string",
+                    "example": "POST"
+                },
+                "timeout": {
+                    "type": "integer",
+                    "example": 30000
+                },
+                "url": {
+                    "type": "string",
+                    "example": "https://my-crm.com/callback"
+                }
+            }
+        },
+        "api.Campaign": {
+            "type": "object",
+            "required": [
+                "scriptId",
+                "startedAt",
+                "startedWorkTimeAt",
+                "stoppedAt",
+                "stoppedWorkTimeAt",
+                "title",
+                "type"
+            ],
+            "properties": {
+                "amdId": {
+                    "description": "Идентификатор автоответчика",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "amountCalls": {
+                    "description": "Количество линий для звонков на кампанию",
+                    "type": "integer",
+                    "default": 2,
+                    "example": 5
+                },
+                "channelId": {
+                    "description": "Идентификатор канала",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "delayedCallJson": {
+                    "description": "Интервалы перезвонов",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.DelayedCall"
+                    }
+                },
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание кампании"
+                },
+                "isCallIntoWeekendsAndHolidays": {
+                    "description": "Звонить в выходные и праздники",
+                    "type": "boolean",
+                    "default": false
+                },
+                "outgoingPhone": {
+                    "description": "Исходящий телефон. PRIORITY",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "recordCallFromDial": {
+                    "description": "true -- включить запись с начала звонка, false -- запись с момента поднятия трубки",
+                    "type": "boolean",
+                    "default": false
+                },
+                "scriptId": {
+                    "description": "Идентификатор скрипта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "selectedContacts": {
+                    "description": "Массив контактов",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000",
+                        "00000000-0000-0000-0000-000000000001"
+                    ]
+                },
+                "selectedGroups": {
+                    "description": "Массив групп",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000",
+                        "00000000-0000-0000-0000-000000000001"
+                    ]
+                },
+                "sipAccountId": {
+                    "description": "Id sip аккаунта",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 10
+                },
+                "startedAt": {
+                    "description": "Дата/Время начала кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645650000
+                },
+                "startedWorkTimeAt": {
+                    "description": "Время начала работы/звонков Timestamp. 32400 = 9 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 32400
+                },
+                "stoppedAt": {
+                    "description": "Дата/Время окончания кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645822800
+                },
+                "stoppedWorkTimeAt": {
+                    "description": "Время окончания работы/звонков Timestamp. 86400 = 24:00:00. 64800 = 18 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 64800
+                },
+                "title": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Тестовая кампания"
+                },
+                "type": {
+                    "description": "Тип кампании",
+                    "type": "string",
+                    "default": "INCOMING",
+                    "example": "OUTGOING"
+                },
+                "waiting_time": {
+                    "description": "Время ожидания ответа на звонок",
+                    "type": "integer",
+                    "default": 30,
+                    "maximum": 120,
+                    "minimum": 25,
+                    "example": 30
+                }
+            }
+        },
+        "api.Channel": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Номер телефона / ID sip-аккаунта",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "type": {
+                    "description": "Тип средства связи. Поддерживаемые типы: 1 - Телефонный звонок (Phone call), 2 - Телефонный звонок по SIP (Phone call by sip)",
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "api.Communication": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Средство связи",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Название",
+                    "type": "string"
+                },
+                "type": {
+                    "description": "Тип связи",
+                    "type": "integer",
+                    "example": 0
+                }
+            }
+        },
+        "api.CommunicationCallback": {
+            "type": "object",
+            "properties": {
+                "request": {
+                    "description": "Данные запроса"
+                },
+                "response": {
+                    "description": "Результат запроса"
+                }
+            }
+        },
+        "api.CommunicationList": {
+            "type": "object",
+            "properties": {
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.Communication"
+                    }
+                }
+            }
+        },
+        "api.CommunicationLog": {
+            "type": "object",
+            "properties": {
+                "callback": {
+                    "description": "Возвращается при попытке вызвать callback",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.CommunicationCallback"
+                    }
+                }
+            }
+        },
+        "api.Contact": {
+            "type": "object",
+            "properties": {
+                "account": {
+                    "description": "Контактная информация: телефонный номер\n*** Поле Account обязательно, если Id не заполнен",
+                    "type": "string",
+                    "example": "78002000000"
+                },
+                "id": {
+                    "description": "Идентификатор контракта в системе RoboVoice.\nПри пустом идентификаторе система ищет контакт по полю Account, если записей нет - создаёт нового контакта с значением поля Account",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "api.ContactCallInfoJson": {
+            "type": "object",
+            "properties": {
+                "age_recognize": {
+                    "description": "Предполагаемый возраст",
+                    "type": "integer"
+                },
+                "audioFileName": {
+                    "description": "Имя файла аудиозаписи разговора",
+                    "type": "string"
+                },
+                "callId": {
+                    "description": "Идентификатор звонка",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "callRequestId": {
+                    "description": "Уникальный идентификатор звонка в системе robovoice",
+                    "type": "string"
+                },
+                "campaignId": {
+                    "description": "Идентификатор кампании",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "contactId": {
+                    "description": "Идентификатор контакта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "destination": {
+                    "description": "Входящий номер",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "dialogId": {
+                    "description": "Идентификатор диалога",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "endCall": {
+                    "description": "Завершение звонка",
+                    "type": "string",
+                    "example": "1576506620"
+                },
+                "gender_recognize": {
+                    "description": "Предполагаемый пол",
+                    "type": "integer"
+                },
+                "isHuman": {
+                    "description": "Человек ли ответил (не автоответчик)",
+                    "type": "boolean",
+                    "example": true
+                },
+                "isdnCode": {
+                    "description": "ISDN - код",
+                    "type": "integer",
+                    "example": 0
+                },
+                "isdnMessage": {
+                    "description": "Сообщение об ошибке",
+                    "type": "string",
+                    "example": "Interworking, unspecified"
+                },
+                "mfc_r2": {
+                    "description": "MFC/R2",
+                    "type": "string",
+                    "example": "OR2_CAUSE_UNSPECIFIED"
+                },
+                "scriptId": {
+                    "description": "Идентификатор сценария",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "sip": {
+                    "description": "sip - код",
+                    "type": "string",
+                    "example": "1"
+                },
+                "sipStatus": {
+                    "description": "sip status",
+                    "type": "string",
+                    "example": "SIP 200 OK"
+                },
+                "source": {
+                    "description": "Исходящий номер (CLI)",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "startCall": {
+                    "description": "Старт звонка",
+                    "type": "string",
+                    "example": "1576506600"
+                },
+                "status": {
+                    "description": "Статус звонка",
+                    "type": "string",
+                    "example": "COMPLETED, INTERRUPTED, IN_PROCESSING, DIALER_ATTEMPT, STATUS_EMPTY"
+                },
+                "talkTime": {
+                    "description": "Время разговора",
+                    "type": "integer",
+                    "example": 1576506620
+                }
+            }
+        },
+        "api.ContactCallJson": {
+            "type": "object",
+            "properties": {
+                "callDate": {
+                    "description": "Дата звонка",
+                    "type": "integer",
+                    "example": 157650660
+                },
+                "callDuration": {
+                    "description": "Длительность звонка",
+                    "type": "integer",
+                    "example": 3600
+                },
+                "callId": {
+                    "description": "Идентификатор звонка",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "callRequestId": {
+                    "description": "Уникальный идентификатор звонка в системе robovoice",
+                    "type": "string"
+                },
+                "callStatus": {
+                    "description": "Состояние  звонка",
+                    "type": "string"
+                },
+                "callTime": {
+                    "description": "Время звонка",
+                    "type": "integer",
+                    "example": 157650660
+                },
+                "campaignName": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "example": "Тестовая кампания"
+                },
+                "isdnCode": {
+                    "description": "ISDN - код",
+                    "type": "integer",
+                    "example": 0
+                },
+                "isdnMessage": {
+                    "description": "Сообщение об ошибке",
+                    "type": "string",
+                    "example": "Interworking, unspecified"
+                },
+                "mfc_r2": {
+                    "description": "MFC/R2",
+                    "type": "string",
+                    "example": "OR2_CAUSE_UNSPECIFIED"
+                },
+                "scriptId": {
+                    "description": "Идентификатор сценария",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "sip": {
+                    "description": "sip - код",
+                    "type": "string",
+                    "example": "1"
+                },
+                "sipStatus": {
+                    "description": "sip status",
+                    "type": "string",
+                    "example": "SIP 200 OK"
+                }
+            }
+        },
+        "api.ContactCallResponse": {
+            "type": "object",
+            "properties": {
+                "answerCall": {
+                    "description": "Старт разговора",
+                    "type": "integer",
+                    "example": 1565568001
+                },
+                "answered": {
+                    "description": "Результат разговора (ответили / не ответили)",
+                    "type": "string",
+                    "example": "ANSWERED"
+                },
+                "audioFileName": {
+                    "description": "Имя файла",
+                    "type": "string"
+                },
+                "callRequestId": {
+                    "description": "Идентификатор запроса",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "contactInfo": {
+                    "description": "Информация о контакте",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.ContactInfo"
+                        }
+                    ]
+                },
+                "conversationId": {
+                    "description": "Идентификатор разговора",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "direct": {
+                    "description": "Тип звонка (входящий / исходящий)",
+                    "type": "string",
+                    "example": "OUT"
+                },
+                "endCall": {
+                    "description": "Завершение звонка",
+                    "type": "integer",
+                    "example": 1565568021
+                },
+                "error": {
+                    "description": "Ошибка при совершении звонка",
+                    "type": "string",
+                    "example": "Ошибка 1"
+                },
+                "id": {
+                    "description": "Идентификатор звонка",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isHumanAnswered": {
+                    "description": "Ответ человека или автоответчика",
+                    "type": "boolean"
+                },
+                "isRefusalToTalk": {
+                    "description": "Отказ от разговора (клиент ответил на звонок, бросил трубку, т.е. нет ответа клиента ни на 1 вопрос)",
+                    "type": "boolean",
+                    "example": false
+                },
+                "isdnCode": {
+                    "description": "ISDN код",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.ISDNCode"
+                        }
+                    ]
+                },
+                "outcomingPhone": {
+                    "description": "Номер исходящего звонка",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "startCall": {
+                    "description": "Старт звонка",
+                    "type": "integer",
+                    "example": 1565568000
+                },
+                "status": {
+                    "description": "Состояние разговора",
+                    "type": "string"
+                },
+                "talkTime": {
+                    "description": "Время разговора",
+                    "type": "integer",
+                    "example": 20
+                }
+            }
+        },
+        "api.ContactCallsInfoJson": {
+            "type": "object",
+            "properties": {
+                "calls": {
+                    "description": "Массив звонков",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.ContactCallInfoJson"
+                    }
+                }
+            }
+        },
+        "api.ContactCallsJson": {
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "description": "Количество записей",
+                    "type": "integer",
+                    "default": 100,
+                    "example": 15
+                },
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.ContactCallJson"
+                    }
+                },
+                "offset": {
+                    "description": "Смещение при получении записей",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 15
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 10
+                }
+            }
+        },
+        "api.ContactInfo": {
+            "type": "object",
+            "properties": {
+                "campaignId": {
+                    "description": "Идентификатор кампании",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "id": {
+                    "description": "Идентификатор контакта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "phoneNumber": {
+                    "description": "Номер телефона контакта",
+                    "type": "string",
+                    "example": "78002002020"
+                },
+                "scriptId": {
+                    "description": "Идентификатор сценария",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "api.DelayedCall": {
+            "type": "object",
+            "properties": {
+                "attempt": {
+                    "description": "Номер попытки",
+                    "type": "integer",
+                    "example": 1
+                },
+                "delay": {
+                    "description": "Время ожидания перед звонком (минут)",
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "api.ISDNCode": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "description": "ISDN Code",
+                    "type": "integer",
+                    "example": 16
+                },
+                "message": {
+                    "description": "Сообщение об ошибке",
+                    "type": "string",
+                    "example": "Normal Clearing"
+                },
+                "mfc_r2": {
+                    "description": "MFC/R2",
+                    "type": "string",
+                    "example": "AST_CAUSE_NORMAL_CLEARING"
+                },
+                "sip_pjsip": {
+                    "description": "sip - код",
+                    "type": "string",
+                    "example": "401, 403, 407, 603"
+                }
+            }
+        },
+        "api.Id": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Идентификатор записи",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "api.IncomingCampaign": {
+            "type": "object",
+            "required": [
+                "scriptId",
+                "startedAt",
+                "startedWorkTimeAt",
+                "stoppedAt",
+                "stoppedWorkTimeAt",
+                "title"
+            ],
+            "properties": {
+                "amountCalls": {
+                    "description": "Количество линий для звонков на кампанию",
+                    "type": "integer",
+                    "default": 2,
+                    "example": 5
+                },
+                "channelId": {
+                    "description": "Идентификатор канала",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание кампании"
+                },
+                "scriptId": {
+                    "description": "Идентификатор скрипта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "startedAt": {
+                    "description": "Дата/Время начала кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645650000
+                },
+                "startedWorkTimeAt": {
+                    "description": "Время начала работы/звонков Timestamp. 32400 = 9 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 32400
+                },
+                "stoppedAt": {
+                    "description": "Дата/Время окончания кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645822800
+                },
+                "stoppedWorkTimeAt": {
+                    "description": "Время окончания работы/звонков Timestamp. 86400 = 24:00:00. 64800 = 18 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 64800
+                },
+                "title": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Тестовая кампания"
+                },
+                "waiting_time": {
+                    "description": "Время ожидания ответа на звонок",
+                    "type": "integer",
+                    "default": 30,
+                    "maximum": 120,
+                    "minimum": 25,
+                    "example": 30
+                }
+            }
+        },
+        "api.InfoForCall": {
+            "type": "object",
+            "required": [
+                "channelId",
+                "contactId",
+                "scriptId"
+            ],
+            "properties": {
+                "channelId": {
+                    "description": "Идентификатор канала",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "contactId": {
+                    "description": "Идентификатор контакта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "recordCallFromDial": {
+                    "description": "true -- включить запись с начала звонка, false -- запись с момента поднятия трубки",
+                    "type": "boolean",
+                    "default": false
+                },
+                "scriptId": {
+                    "description": "Идентификатор скрипта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "startDate": {
+                    "description": "Время/Дата запуска звонка",
+                    "type": "integer",
+                    "example": 1576506600
+                },
+                "userNumberId": {
+                    "description": "Deprecated: Устарел использовать channelId. Идентификатор пользовательского номера",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "waiting_time": {
+                    "description": "Время ожидания ответа",
+                    "type": "integer",
+                    "example": 30
+                }
+            }
+        },
+        "api.InfoForCallByCampaign": {
+            "type": "object",
+            "required": [
+                "campaignId",
+                "contactId"
+            ],
+            "properties": {
+                "campaignId": {
+                    "description": "Идентификатор кампании",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "contactId": {
+                    "description": "Идентификатор контакта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "api.InvokeResponseJSON": {
+            "type": "object",
+            "properties": {
+                "callRequestId": {
+                    "description": "Уникальный идентификатор звонка в системе robovoice",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "success": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "api.InvokeScriptJson": {
+            "type": "object",
+            "properties": {
+                "answeringMachineId": {
+                    "description": "Идентификатор используемого профиля автоответчика",
+                    "type": "string",
+                    "example": "39954fb5-1761-49ff-b635-f9eabfcbe747"
+                },
+                "callback": {
+                    "$ref": "#/definitions/api.Callback"
+                },
+                "channel": {
+                    "description": "объект, соответствующий каналу, с которого звонить/писать",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.Channel"
+                        }
+                    ]
+                },
+                "contact": {
+                    "description": "Объект, соответствующий контакту, которому звонить/писать",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/api.Contact"
+                        }
+                    ]
+                },
+                "crmId": {
+                    "description": "Идентификатор CRM",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "parameters": {
+                    "description": "Входящие параметры сценария в виде пар ключ: значение.\nПример: {\"id\": \"00000000-0000-0000-0000-000000000000\", \"name\": \"Иван\"}\nБудут возвращены в функции callback-а.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "password": {
+                    "description": "Пароль для авторизации в CRM",
+                    "type": "string",
+                    "example": "Pa$$w0rd"
+                },
+                "recordCallFromDial": {
+                    "description": "true -- включить запись с начала звонка, false -- запись с момента поднятия трубки",
+                    "type": "boolean",
+                    "default": false
+                },
+                "robovoiceConnectorInvokeId": {
+                    "description": "Уникальный id записи звонка в BPM",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "scriptId": {
+                    "description": "Уникальный идентификатор сценария RoboVoice, обработку которого требуется вызвать",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "serviceURL": {
+                    "description": "URL сервиса коннектора для запросов из сценария и Callback-а.\nБудет вызван при изменении статуса звонка. Например: идёт попытка звонка, звонок завершён.\nЗначения поля Parameters будет передать в функцию callback-а.\n*** Тип запроса - POST",
+                    "type": "string",
+                    "example": "https://my-crm.com/callback"
+                },
+                "startDate": {
+                    "description": "Дата / Время, когда нужно осуществить первую обработку сценария. Формат приёма Time Stamp UTC±0:00.",
+                    "type": "integer",
+                    "example": 1565568000
+                },
+                "waitingTime": {
+                    "description": "Время ожидания ответа",
+                    "type": "integer",
+                    "example": 60
+                }
+            }
+        },
+        "api.OutgoingCampaign": {
+            "type": "object",
+            "required": [
+                "scriptId",
+                "startedAt",
+                "startedWorkTimeAt",
+                "stoppedAt",
+                "stoppedWorkTimeAt",
+                "title"
+            ],
+            "properties": {
+                "amdId": {
+                    "description": "Идентификатор автоответчика",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "amountCalls": {
+                    "description": "Количество линий для звонков на кампанию",
+                    "type": "integer",
+                    "default": 2,
+                    "example": 5
+                },
+                "channelId": {
+                    "description": "Идентификатор канала",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "delayedCallJson": {
+                    "description": "Интервалы перезвонов",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.DelayedCall"
+                    }
+                },
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание кампании"
+                },
+                "isCallIntoWeekendsAndHolidays": {
+                    "description": "Звонить в выходные и праздники",
+                    "type": "boolean",
+                    "default": false
+                },
+                "recordCallFromDial": {
+                    "description": "true -- включить запись с начала звонка, false -- запись с момента поднятия трубки",
+                    "type": "boolean",
+                    "default": false
+                },
+                "scriptId": {
+                    "description": "Идентификатор скрипта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "selectedContacts": {
+                    "description": "Массив контактов",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000",
+                        "00000000-0000-0000-0000-000000000001"
+                    ]
+                },
+                "selectedGroups": {
+                    "description": "Массив групп",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000",
+                        "00000000-0000-0000-0000-000000000001"
+                    ]
+                },
+                "startedAt": {
+                    "description": "Дата/Время начала кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645650000
+                },
+                "startedWorkTimeAt": {
+                    "description": "Время начала работы/звонков Timestamp. 32400 = 9 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 32400
+                },
+                "stoppedAt": {
+                    "description": "Дата/Время окончания кампании Timestamp",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 1645822800
+                },
+                "stoppedWorkTimeAt": {
+                    "description": "Время окончания работы/звонков Timestamp. 86400 = 24:00:00. 64800 = 18 часов (Указывать в часовому полю пользователя)",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 86400,
+                    "minimum": 0,
+                    "example": 64800
+                },
+                "title": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Тестовая кампания"
+                },
+                "waiting_time": {
+                    "description": "Время ожидания ответа на звонок",
+                    "type": "integer",
+                    "default": 30,
+                    "maximum": 120,
+                    "minimum": 25,
+                    "example": 30
+                }
+            }
+        },
+        "api.PhoneNumber": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isValid": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "userNumber": {
+                    "type": "string",
+                    "example": "78002002020"
+                }
+            }
+        },
+        "api.ScriptVersionJson": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "description": "Содержит JSON объект описывающий сценарий",
+                    "type": "string"
+                },
+                "created": {
+                    "description": "Время / Дата создания записи. Формат Time Stamp UTC±0:00.",
+                    "type": "integer",
+                    "example": 1565568000
+                },
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "example": "Описание скрипта"
+                },
+                "modified": {
+                    "description": "Время / Дата последнего обновления записи. Формат Time Stamp UTC±0:00.",
+                    "type": "integer",
+                    "example": 1565568000
+                },
+                "options": {
+                    "type": "string"
+                },
+                "parameters": {
+                    "description": "Массив имён параметров, используемых в сценарии",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "email",
+                        "phone number"
+                    ]
+                },
+                "scriptId": {
+                    "description": "Идентификатор скрипта",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "scriptType": {
+                    "description": "Тип сценария",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Статус сценария",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "Название скрипта",
+                    "type": "string",
+                    "example": "Тестовый скрипт"
+                },
+                "useDialogEngine": {
+                    "description": "Использовать новый диалоговый движок",
+                    "type": "boolean"
+                },
+                "useVad": {
+                    "description": "Использовать ВАД в сценарии",
+                    "type": "boolean"
+                },
+                "version": {
+                    "description": "Версия",
+                    "type": "number",
+                    "example": 1
+                }
+            }
+        },
+        "api.SipTrunk": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "Идентификатор Sip",
+                    "type": "integer",
+                    "example": 1
+                },
+                "name": {
+                    "description": "Название Sip",
+                    "type": "string"
+                },
+                "state": {
+                    "description": "Статус регистрации Sip",
+                    "type": "string"
+                }
+            }
+        },
+        "api.SipTrunkList": {
+            "type": "object",
+            "properties": {
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.SipTrunk"
+                    }
+                }
+            }
+        },
+        "api.StatAmountCampaignJson": {
+            "type": "object",
+            "properties": {
+                "amountCalls": {
+                    "description": "Количество звонков на кампанию",
+                    "type": "integer",
+                    "default": 2,
+                    "example": 5
+                },
+                "callIds": {
+                    "description": "Массив идентификаторов звонка",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "['00000000-0000-0000-0000-000000000000'",
+                        " '00000000-0000-0000-0000-000000000001']"
+                    ]
+                },
+                "completedCalls": {
+                    "description": "Количество завершённых звонков",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 3
+                },
+                "contactsAmount": {
+                    "description": "Количество контактов",
+                    "type": "integer",
+                    "example": 100
+                },
+                "dateCreate": {
+                    "description": "Дата создания",
+                    "type": "integer",
+                    "example": 1577836800
+                },
+                "id": {
+                    "description": "Идентификатор записи",
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isCallIntoWeekendsAndHolidays": {
+                    "description": "Осуществлять звонки на выходные и праздники",
+                    "type": "boolean",
+                    "default": true
+                },
+                "noAnswerCalls": {
+                    "description": "Количество звонков без ответа",
+                    "type": "integer",
+                    "example": 1
+                },
+                "resetCalls": {
+                    "description": "Количество сброшенных звонков",
+                    "type": "integer",
+                    "example": 1
+                },
+                "secondsTotal": {
+                    "description": "Всего секунд",
+                    "type": "integer",
+                    "example": 3600
+                },
+                "status": {
+                    "description": "Статус кампании",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/contact.Campaign_CampaignStatus"
+                        }
+                    ],
+                    "example": 1
+                },
+                "successCalls": {
+                    "description": "Количество успешных звонков",
+                    "type": "integer",
+                    "example": 5
+                },
+                "title": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "example": "Тестовая кампания"
+                },
+                "type": {
+                    "description": "Тип кампании",
+                    "type": "string",
+                    "default": "INCOMING",
+                    "example": "OUTGOING"
+                }
+            }
+        },
+        "api.StatAmountCampaignsJson": {
+            "type": "object",
+            "properties": {
+                "campaigns": {
+                    "description": "Статистика по кампаниям",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.StatAmountCampaignJson"
+                    }
+                },
+                "limit": {
+                    "description": "Количество записей",
+                    "type": "integer",
+                    "default": 100,
+                    "example": 15
+                },
+                "offset": {
+                    "description": "Смещение при получении записей",
+                    "type": "integer",
+                    "default": 0,
+                    "example": 15
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "apiErrors.APIError": {
+            "type": "object",
+            "required": [
+                "code",
+                "error_id",
+                "message",
+                "status"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "error_id": {
+                    "type": "string"
+                },
+                "errors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "info": {},
+                "message": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "integer"
+                }
+            }
+        },
+        "attribute.Attribute": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "description": "ID атрибута",
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "title": {
+                    "description": "Название поля",
+                    "type": "string",
+                    "example": "Значение"
+                }
+            }
+        },
+        "campaign.ContactIDs": {
+            "type": "object",
+            "required": [
+                "contactIds"
+            ],
+            "properties": {
+                "contactIds": {
+                    "type": "array",
+                    "maxItems": 50000,
+                    "items": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000"
+                    ]
+                }
+            }
+        },
+        "campaign.Copy": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "copyCurrentCampaignContacts": {
+                    "description": "Скопировать контакты в новую кампанию",
+                    "type": "boolean",
+                    "default": false,
+                    "example": false
+                },
+                "copyCurrentCampaignTargets": {
+                    "description": "Скопировать цели в новую кампанию",
+                    "type": "boolean",
+                    "default": false,
+                    "example": false
+                },
+                "description": {
+                    "description": "Описание кампании",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание кампании"
+                },
+                "name": {
+                    "description": "Название кампании",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Новая кампания"
+                }
+            }
+        },
+        "campaign.GroupIDs": {
+            "type": "object",
+            "required": [
+                "groupIds"
+            ],
+            "properties": {
+                "groupIds": {
+                    "type": "array",
+                    "maxItems": 50000,
+                    "items": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000000"
+                    ]
+                }
+            }
+        },
+        "campaign.ShortCampaign": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "description": "Идентификатор записи",
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                }
+            }
+        },
+        "contact.Campaign_CampaignStatus": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+            ],
+            "x-enum-varnames": [
+                "Campaign_PLANNED",
+                "Campaign_ACTIVE",
+                "Campaign_STOPPED",
+                "Campaign_FINISHED",
+                "Campaign_STOPPING",
+                "Campaign_LAUNCHING"
+            ]
+        },
+        "contacts.Attribute": {
+            "type": "object",
+            "required": [
+                "id"
+            ],
+            "properties": {
+                "id": {
+                    "description": "ID атрибута",
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "value": {
+                    "description": "Название поля",
+                    "type": "string",
+                    "example": "Значение"
+                }
+            }
+        },
+        "contacts.ContactResponse": {
+            "type": "object",
+            "required": [
+                "createdAt",
+                "id",
+                "modifiedAt",
+                "phoneNumber"
+            ],
+            "properties": {
+                "age": {
+                    "description": "Возраст",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 200,
+                    "minimum": 0,
+                    "example": 42
+                },
+                "attribute": {
+                    "$ref": "#/definitions/contacts.ListAttribute"
+                },
+                "createdAt": {
+                    "description": "Дата создания контакта",
+                    "type": "string"
+                },
+                "email": {
+                    "description": "Электронная почта",
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 250,
+                    "example": "example@gmail.com"
+                },
+                "fileName": {
+                    "description": "Имя файла",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Тестовое имя файла"
+                },
+                "fullName": {
+                    "description": "ФИО",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Иванов Иван Иванович"
+                },
+                "gender": {
+                    "description": "Пол",
+                    "type": "integer",
+                    "enum": [
+                        1,
+                        2
+                    ],
+                    "example": 1
+                },
+                "gtm": {
+                    "description": "Всемирное координированное время контакта",
+                    "type": "string",
+                    "default": "+00:00",
+                    "maxLength": 6,
+                    "example": "+00:00"
+                },
+                "id": {
+                    "description": "Идентификатор записи",
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "isBlacklist": {
+                    "description": "Признак нахождение контакта в чёрном списке",
+                    "type": "boolean",
+                    "example": true
+                },
+                "modifiedAt": {
+                    "description": "Дата последнего изменения контакта",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Имя клиента",
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "Иван"
+                },
+                "parameter1": {
+                    "description": "Параметр 1",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Параметр 1"
+                },
+                "parameter2": {
+                    "description": "Параметр 2",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Параметр 2"
+                },
+                "patronymic": {
+                    "description": "Отчество клиента",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Иванович"
+                },
+                "phoneNumber": {
+                    "description": "Мобильный телефон",
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "78002002020"
+                },
+                "surname": {
+                    "description": "Фамилия клиента",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Иванов"
+                }
+            }
+        },
+        "contacts.ListAttribute": {
+            "type": "object",
+            "properties": {
+                "list": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/contacts.Attribute"
+                    }
+                }
+            }
+        },
+        "contacts.ResetActiveCallsResponse": {
+            "type": "object",
+            "properties": {
+                "current": {
+                    "description": "после сброса",
+                    "type": "integer"
+                },
+                "previous": {
+                    "description": "значение до сброса",
+                    "type": "integer"
+                }
+            }
+        },
+        "contacts.ShortContact": {
+            "type": "object",
+            "required": [
+                "phoneNumber"
+            ],
+            "properties": {
+                "age": {
+                    "description": "Возраст",
+                    "type": "integer",
+                    "default": 0,
+                    "maximum": 200,
+                    "minimum": 0,
+                    "example": 42
+                },
+                "attribute": {
+                    "$ref": "#/definitions/contacts.ListAttribute"
+                },
+                "email": {
+                    "description": "Электронная почта",
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 250,
+                    "example": "example@gmail.com"
+                },
+                "fullName": {
+                    "description": "ФИО",
+                    "type": "string",
+                    "maxLength": 250,
+                    "example": "Иванов Иван Иванович"
+                },
+                "gender": {
+                    "description": "Пол",
+                    "type": "integer",
+                    "enum": [
+                        1,
+                        2
+                    ],
+                    "example": 1
+                },
+                "gtm": {
+                    "description": "Всемирное координированное время контакта",
+                    "type": "string",
+                    "default": "+00:00",
+                    "maxLength": 6,
+                    "example": "+00:00"
+                },
+                "name": {
+                    "description": "Имя клиента",
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "Иван"
+                },
+                "parameter1": {
+                    "description": "Параметр 1",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Параметр 1"
+                },
+                "parameter2": {
+                    "description": "Параметр 2",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Параметр 2"
+                },
+                "patronymic": {
+                    "description": "Отчество клиента",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Иванович"
+                },
+                "phoneNumber": {
+                    "description": "Мобильный телефон",
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "78002002020"
+                },
+                "surname": {
+                    "description": "Фамилия клиента",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Иванов"
+                }
+            }
+        },
+        "contacts.ShortContacts": {
+            "type": "object",
+            "required": [
+                "contacts"
+            ],
+            "properties": {
+                "contacts": {
+                    "description": "Список контактов",
+                    "type": "array",
+                    "maxItems": 50000,
+                    "items": {
+                        "format": "uuid",
+                        "$ref": "#/definitions/contacts.ShortContact"
+                    }
+                }
+            }
+        },
+        "groups.GroupResponse": {
+            "type": "object",
+            "required": [
+                "createdAt",
+                "id",
+                "modifiedAt",
+                "name"
+            ],
+            "properties": {
+                "contactsAmount": {
+                    "description": "Кол-во контактов в группе",
+                    "type": "integer",
+                    "default": 10,
+                    "minimum": 0
+                },
+                "createdAt": {
+                    "description": "Дата создания группы",
+                    "type": "string"
+                },
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание группы"
+                },
+                "id": {
+                    "description": "Идентификатор группы",
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-0000-0000-000000000000"
+                },
+                "modifiedAt": {
+                    "description": "Дата последнего изменения группы",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Название группы",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Название группы"
+                }
+            }
+        },
+        "groups.GroupWithContacts": {
+            "type": "object",
+            "properties": {
+                "contacts": {
+                    "description": "Массив контактов",
+                    "type": "array",
+                    "minItems": 0,
+                    "items": {
+                        "$ref": "#/definitions/contacts.ContactResponse"
+                    }
+                },
+                "group": {
+                    "$ref": "#/definitions/groups.GroupResponse"
+                },
+                "limit": {
+                    "description": "Количество записей",
+                    "type": "integer",
+                    "default": 10,
+                    "minimum": 0,
+                    "example": 10
+                },
+                "offset": {
+                    "description": "Смещение при получении записей",
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "example": 20
+                },
+                "total": {
+                    "description": "Всего",
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "example": 10
+                }
+            }
+        },
+        "groups.ShortGroup": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "description": {
+                    "description": "Описание",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Описание группы"
+                },
+                "name": {
+                    "description": "Название группы",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Название группы"
+                }
+            }
+        },
+        "httputil.HTTPError": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "integer",
+                    "example": 400
+                },
+                "message": {
+                    "type": "string",
+                    "example": "status bad request"
+                }
+            }
+        },
+        "lib.ScriptRawOptions": {
+            "type": "object",
+            "properties": {
+                "options": {
+                    "type": "string"
+                },
+                "useVad": {
+                    "type": "boolean"
+                }
+            }
+        }
+    },
+    "securityDefinitions": {
+        "ApiKeyAuth": {
+            "type": "apiKey",
+            "name": "API-TOKEN",
+            "in": "header"
+        }
+    }
+}
